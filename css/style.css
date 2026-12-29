@@ -1,0 +1,100 @@
+/* The game always fits the screen. The picture takes whatever height the controls leave. */
+:root { --deep: #152822; --moss: #1f3b33; --panel: #2a2440; --stone: #3f3757; --edge: #1c1730; --ink: #fff6e0; --soft: #d2c9df; --honey: #f5b83d; --red: #ef6a5c; --claw: #ff9a66; --awe: #7fd0e8; --parch: #f4e4bd; --dark: #2b1d14; color-scheme: dark; font-size: clamp(13px, 2.15dvh, 17px); }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--moss); color: var(--ink); }
+body { font: 1rem/1.35 'Atkinson Hyperlegible', system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+h2, h3, button, .num { font-family: 'Pixelify Sans', 'Courier New', monospace; line-height: 1.1; }
+h2, h3, p { margin: 0; }
+h2 { font-size: 1.55rem; }
+button, .link { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 10px; border: 0; color: inherit; background: var(--stone); box-shadow: 0 3px 0 var(--edge); font-size: 1.1rem; font-weight: 500; text-decoration: none; text-align: center; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.link { font-family: 'Pixelify Sans', 'Courier New', monospace; }
+button:active { transform: translateY(2px); }
+button:disabled { opacity: .45; cursor: default; transform: none; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+button.big { background: var(--honey); color: var(--dark); font-size: 1.35rem; font-weight: 700; box-shadow: 0 4px 0 #a86f12; min-height: 50px; }
+button.blue { background: var(--awe); box-shadow: 0 4px 0 #3b7f94; }
+
+#app { height: 100dvh; max-width: 560px; margin: auto; display: flex; flex-direction: column; background: var(--panel); padding-bottom: env(safe-area-inset-bottom); }
+#bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 6px 0 12px; background: var(--deep); flex: none; }
+#bar b { color: var(--honey); }
+#bar button { background: none; box-shadow: none; font-size: 1rem; padding: 0 8px; }
+#view { position: relative; flex: 1 1 0; min-height: 96px; background: #000; overflow: hidden; }
+canvas { image-rendering: pixelated; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#ui { flex: none; padding: 10px 12px 14px; display: grid; gap: 10px; }
+#ui.walk { min-height: 32dvh; place-content: center; text-align: center; }
+.soft { color: var(--soft); }
+.two, .three { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.row > button { flex: 1; }
+
+/* Cards */
+.card { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; min-height: 5.6rem; padding: 6px 7px; background: var(--parch); color: var(--dark); box-shadow: 0 3px 0 #a58e58; text-align: left; font: 700 .92rem/1.15 'Atkinson Hyperlegible', sans-serif; overflow-wrap: break-word; }
+.card small { font-weight: 400; font-size: .84rem; line-height: 1.2; }
+.card i { margin-top: auto; font-style: normal; font-size: .84rem; color: #7d3410; }
+.card.on { outline: 4px solid var(--honey); outline-offset: 0; transform: translateY(-4px); }
+.card.faded { background: #cfc3a4; color: #5b5040; }
+.card.unseen { background: #0b0912; box-shadow: 0 3px 0 #000; align-items: center; justify-content: center; color: #5a5075; font: 700 1.6rem 'Pixelify Sans', monospace; }
+.slot { min-height: 4.6rem; padding: 6px 8px; background: var(--stone); font-size: .9rem; line-height: 1.2; }
+.slot b { display: block; }
+
+/* Characters */
+.heroes { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.heroes button { flex-direction: column; gap: 0; padding: 4px 2px 6px; font: 700 .8rem/1.15 'Atkinson Hyperlegible', sans-serif; }
+.heroes canvas { width: min(100%, 11dvh); }
+.on { outline: 4px solid var(--honey); }
+
+/* The fight: your things on the left of the picture, the badger's on the right */
+.side { position: absolute; top: 0; bottom: 0; width: 50%; pointer-events: none; display: none; }
+.fighting .side { display: block; }
+.side.foe { right: 0; }
+.life { position: absolute; top: 6px; left: 6px; right: 5px; font-size: .84rem; line-height: 1.2; text-shadow: 0 1px 0 #000, 0 0 4px #000; }
+.foe .life { left: 5px; right: 6px; text-align: right; }
+.life b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.life .meter { height: 9px; margin: 2px 0; background: #17122a; border: 1px solid #000; overflow: hidden; }
+.life .meter span { display: block; height: 100%; background: #6fcf6a; transition: width .3s; }
+.foe .life .meter span { background: var(--red); margin-left: auto; }
+.power { position: absolute; left: 6px; bottom: 6px; top: 4.7rem; width: 34px; background: #17122ae0; border: 3px solid var(--honey); }
+.foe .power { left: auto; right: 6px; border-color: var(--red); }
+.power span { position: absolute; inset: auto 0 0 0; height: 0; background: var(--honey); transition: height .25s; }
+.foe .power span { background: var(--red); }
+.power.bust { background: #5b1420; }
+.power hr { position: absolute; left: -3px; right: -3px; height: 0; margin: 0; border: 0; border-top: 2px dashed #fff; }
+.power em { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 700 1.3rem/1 'Pixelify Sans', monospace; color: #fff; text-shadow: 0 0 3px #000, 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; }
+.power i { position: absolute; left: 0; right: 0; top: 2px; text-align: center; font: 500 .8rem/1 'Pixelify Sans', monospace; color: #fff; text-shadow: 0 0 3px #000; }
+.dice { position: absolute; bottom: 8px; left: 48px; display: flex; gap: 4px; }
+.foe .dice { left: auto; right: 48px; }
+.dice b { display: grid; place-items: center; width: 30px; height: 30px; background: #fff; color: #222; border: 2px solid #222; font: 700 1.15rem/1 'Pixelify Sans', monospace; }
+.dice b.rolling { animation: shake .12s infinite; }
+.chips { position: absolute; left: 48px; top: 4.7rem; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; font-size: .74rem; line-height: 1.1; }
+.foe .chips { left: auto; right: 48px; align-items: flex-end; }
+.chips span { background: #120d20d9; padding: 2px 5px; }
+.pop { position: absolute; left: 50%; top: 38%; font: 700 2rem/1 'Pixelify Sans', monospace; color: #fff; text-shadow: 0 0 4px #000, 2px 2px 0 #000; animation: pop .8s forwards; }
+@keyframes pop { from { transform: translate(-50%, 0) scale(1.4); } to { transform: translate(-50%, -34px); opacity: 0; } }
+@keyframes shake { 50% { transform: rotate(18deg) translateY(-4px); } }
+#say { display: flex; align-items: center; justify-content: flex-start; min-height: max(44px, 2.7rem); padding: 0 2px; background: none; box-shadow: none; text-align: left; font: 1rem/1.25 'Atkinson Hyperlegible', sans-serif; }
+.hand { display: grid; gap: 6px; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+.hand.many .card { min-height: 3.5rem; font-size: .8rem; }
+.hand.many .card small { display: none; }
+
+/* Pop-ups */
+#dialog { position: fixed; inset: 0; z-index: 5; display: none; place-items: center; padding: 14px; background: #120d20e6; }
+#dialog.on { display: grid; }
+#dialog > div { width: 100%; max-width: 480px; max-height: 100%; padding: 16px; display: grid; gap: 12px; background: var(--panel); border: 3px solid var(--honey); }
+#dialog .page { min-height: 11rem; display: grid; gap: 8px; align-content: start; }
+label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+select, textarea { min-height: 44px; padding: 6px 10px; border: 2px solid var(--soft); background: var(--edge); color: var(--ink); font: 16px 'Atkinson Hyperlegible', sans-serif; }
+textarea { width: 100%; resize: none; }
+
+/* Phones on their side, and short windows: picture on the left, controls on the right */
+@media (orientation: landscape) and (max-height: 560px) {
+  :root { font-size: clamp(12px, 3.5dvh, 16px); }
+  #app { max-width: 980px; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+  #bar { grid-column: 1 / -1; }
+  #ui { align-content: center; gap: 7px; padding: 6px 12px 8px; }
+  #dialog > div { max-width: 640px; gap: 8px; padding: 10px 14px; }
+  #dialog .page { min-height: 0; }
+  #dialog select { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition: none !important; } .pop { animation: none !important; } }

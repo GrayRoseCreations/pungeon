@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Beware the Pungeon: Realm of the Badger King, a dice and card dungeon crawl by GrayRose Creations Games.">
+  <meta name="theme-color" content="#152822">
+  <title>Beware the Pungeon</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2326232e' d='M1 1h3v2H1zM8 1h3v2H8z'/%3E%3Cpath fill='%23f1ede2' d='M1 3h10v7H1z'/%3E%3Cpath fill='%2326232e' d='M3 3h2v6H3zM7 3h2v6H7zM5 9h2v1H5z'/%3E%3Cpath fill='%23ff6a5c' d='M3 5h1v1H3zM8 5h1v1H8z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="bar"></div>
+    <div id="view">
+      <canvas id="scene" width="256" height="150" role="img" aria-label="Pixel art scene"></canvas>
+      <div class="side you" id="you"></div>
+      <div class="side foe" id="foe"></div>
+    </div>
+    <section id="ui" aria-live="polite"></section>
+  </main>
+  <div id="dialog"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
